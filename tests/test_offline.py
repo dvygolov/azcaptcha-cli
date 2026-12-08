@@ -76,6 +76,20 @@ class Handler(BaseHTTPRequestHandler):
         if path == "getBalance":
             return self._json({"errorId": 0, "balance": 4.2})
 
+        if path == "in.php":
+            action = payload.get("action")
+            if action == "get":
+                return self._json({"status": 0, "request": "ERROR_IMAGE_NOT_FOUND"})
+            if action == "reportbad":
+                return self._json({"status": 1, "request": "OK_REPORT_RECORDED"})
+            return self._json({"status": 1, "request": "123456789"})
+
+        if path == "res.php":
+            action = payload.get("action")
+            if action == "get":
+                return self._json({"status": 1, "request": "P1_classic_token"})
+            return self._json({"status": 1, "request": "OK_REPORT_RECORDED"})
+
         if path == "getQueueStats":
             return self._json({"errorId": 0, "queueId": payload.get("queueId"), "waiting": 3, "load": 12.5})
 
@@ -293,6 +307,24 @@ class CliTestCase(unittest.TestCase):
         self.assertEqual(create_call["payload"]["callbackUrl"], "https://cb.example/x")
 
     # -- offline reference and config --------------------------------------------
+
+    def test_classic_routes_get_to_res_php(self):
+        proc = self.run_cli("classic", "--param", "action=get", "--param", "id=123")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("P1_classic_token", proc.stdout)
+        self.assertEqual(STATE["calls"][-1]["path"], "res.php")
+
+    def test_classic_routes_reportbad_to_res_php(self):
+        proc = self.run_cli("classic", "--param", "action=reportbad", "--param", "id=123")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(STATE["calls"][-1]["path"], "res.php")
+
+    def test_classic_submit_still_posts_to_in_php(self):
+        proc = self.run_cli("classic", "--param", "method=hcaptcha", "--param", "sitekey=abc",
+                            "--param", "pageurl=https://example.test")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(STATE["calls"][-1]["path"], "in.php")
+        self.assertIn("123456789", proc.stdout)
 
     def test_offline_reference(self):
         proc = self.run_cli("task-types", "--search", "hcaptcha", "--compact")

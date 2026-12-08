@@ -48,7 +48,8 @@ Live response (2026-12-08) is per-type, not a single queue:
  "hcaptchaThreads":0,"turnstileThreads":0,"filecryptThreads":0}
 ```
 
-`*Queue` is load, `*Threads` is idle capacity. Legacy queue ids still work: 1 image,
+`*Queue` is load, `*Threads` is idle capacity. Do not read `hcaptchaThreads: 0` as "no capacity":
+hCaptcha tasks still solve while that counter sits at zero — it is not a live worker count. Legacy queue ids still work: 1 image,
 2 reCAPTCHA v2 with proxy, 6 reCAPTCHA v2 proxyless, 12 reCAPTCHA v3 proxyless,
 18 hCaptcha proxyless, 21 Turnstile proxyless, 22 FunCaptcha proxyless.
 
@@ -61,9 +62,18 @@ Public list of image-recognition modules (no key). `azcaptcha image --module azc
 ```text
 POST /in.php   key=KEY&method=hcaptcha&googlekey=SITEKEY&pageurl=https://x.tld&json=1
 POST /in.php   key=KEY&action=getbalance&json=1
-POST /in.php   key=KEY&action=get&id=123456&json=1      # POLL
-POST /in.php   key=KEY&action=reportbad&id=123456&json=1
+POST /res.php  key=KEY&action=get&id=123456&json=1      # POLL
+POST /res.php  key=KEY&action=reportbad&id=123456&json=1
 ```
+
+Разбор по живому ключу (2026-12-08):
+
+- `action=get` и `action=reportbad` — это `res.php`, а не `in.php`. Если отправить их в
+  `in.php`, сервер считает это новой задачей и отвечает `ERROR_IMAGE_NOT_FOUND`.
+- Для hCaptcha их собственный демо-фронт шлёт `header_acao=1` и при создании задачи, и при
+  опросе. Без него задача создаётся (`OK|<id>`), но легко уходит в `ERROR_CAPTCHA_UNSOLVABLE`.
+- Без `userAgent` в V2 (`HCaptchaTaskProxyless`) hCaptcha-задачи стабильно не решаются.
+  С UA целевого браузера токен приходит за 35–40 с и списывает $0.0015.
 
 `method` aliases: `base64`, `post`, `grid` (`click=recap2` for cell indices, `click=recap`
 for pixel coordinates), `userrecaptcha` (`version=v3`), `hcaptcha` (`enterprise=1`),
@@ -87,5 +97,5 @@ for refunds.
 | `azcaptcha result ID` | `POST /getTaskResult` (once) |
 | `azcaptcha wait ID` | `POST /getTaskResult` (poll) |
 | `azcaptcha api getQueueStats --param queueId=18` | any JSON method |
-| `azcaptcha classic --param ...` | `POST /in.php` |
-| `azcaptcha report-bad ID` | `POST /in.php action=reportbad` |
+| `azcaptcha classic --param ...` | `POST /in.php`, а для `action=get`/`reportbad` — `POST /res.php` |
+| `azcaptcha report-bad ID` | `POST /res.php action=reportbad` |

@@ -108,7 +108,8 @@ azcaptcha wait 123456 --wait-timeout 600
 ## Command map
 
 - Account: `balance`, `queues`, `queue --id N`.
-- hCaptcha: `hcaptcha [--enterprise --rqdata --user-agent] [--proxy ...]`.
+- hCaptcha: `hcaptcha [--enterprise --rqdata --user-agent] [--proxy ...]`. Pass a realistic
+  `--user-agent` — without it hCaptcha tasks come back `ERROR_CAPTCHA_UNSOLVABLE`.
 - Cloudflare: `turnstile`, `cloudflare`.
 - Google: `recaptcha-v2 [--invisible]`, `recaptcha-v2-enterprise`, `recaptcha-v3`,
   `recaptcha-v3-enterprise`.

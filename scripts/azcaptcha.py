@@ -379,8 +379,14 @@ class ApiClient:
         return parsed
 
     def classic(self, params: Dict[str, Any]) -> str:
-        """POST form data to the classic in.php / res.php endpoint (API V1)."""
-        url = f"{self.base_url}/in.php"
+        """POST form data to the classic API V1 endpoint.
+
+        Submissions go to /in.php; polling and bad-solution reports are /res.php actions,
+        and posting those to /in.php makes the server treat them as a new empty task.
+        """
+        action = str(params.get("action", "")).lower()
+        endpoint = "res.php" if action in ("get", "reportbad") else "in.php"
+        url = f"{self.base_url}/{endpoint}"
         data = urllib.parse.urlencode({str(k): str(v) for k, v in params.items()}).encode("utf-8")
         request = urllib.request.Request(
             url,

@@ -81,7 +81,9 @@ azcaptcha queue --id 18            # 18 = HCaptchaTaskProxyless
 
 # hCaptcha — главное
 azcaptcha hcaptcha --website-url https://target.tld/login \
-                   --website-key 10000000-ffff-ffff-ffff-000000000001 --wait
+                   --website-key 10000000-ffff-ffff-ffff-000000000001 \
+                   --user-agent "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0" \
+                   --wait
 
 # hCaptcha Enterprise через свой прокси (токен минтится с твоего IP)
 azcaptcha hcaptcha --website-url https://target.tld --website-key UUID \
@@ -110,6 +112,7 @@ azcaptcha wait 123456 --wait-timeout 600
 
 - **hCaptcha sitekey** — атрибут `data-sitekey` у `.h-captcha`/`#h-captcha` или первый
   аргумент `hcaptcha.render(el, {sitekey})`. Формат — UUID (`10000000-ffff-...`).
+- **userAgent** — обязателен на практике: без него hCaptcha-задачи возвращают `ERROR_CAPTCHA_UNSOLVABLE`. Указывай UA той сессии, в которую подставишь токен.
 - **rqdata** (Enterprise) — в вызове `hcaptcha.render({rqdata})` или в конфиге виджета;
   обычно это JWT. Без него Enterprise-задачи часто отваливаются по score.
 - **website-url** — полный URL страницы с виджетом, без якоря.
