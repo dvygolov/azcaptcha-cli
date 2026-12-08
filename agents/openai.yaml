@@ -1,0 +1,4 @@
+interface:
+  display_name: "AZcaptcha API"
+  short_description: "Решение hCaptcha через API AZcaptcha"
+  default_prompt: "Используй $azcaptcha-api, чтобы решить hCaptcha, Turnstile или reCAPTCHA и проверить баланс AZcaptcha."

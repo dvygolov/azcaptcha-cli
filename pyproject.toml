@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "azcaptcha-cli"
+version = "1.0.0"
+description = "Dependency-free CLI and agent skill for the AZcaptcha API (hCaptcha first)"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [{ name = "Daniel Vygolov" }]
+keywords = [
+  "azcaptcha",
+  "hcaptcha",
+  "captcha",
+  "turnstile",
+  "recaptcha",
+  "captcha-solver",
+  "cli",
+  "agent-skill",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.8",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Internet :: WWW/HTTP",
+  "Topic :: Utilities",
+]
+
+[project.urls]
+Homepage = "https://github.com/dvygolov/azcaptcha-cli"
+Documentation = "https://azcaptcha.com/docs"
+"Get an API key" = "https://azcaptcha.com/register"
+Issues = "https://github.com/dvygolov/azcaptcha-cli/issues"
+
+[project.scripts]
+azcaptcha = "azcaptcha:main"
+
+[tool.setuptools]
+package-dir = { "" = "scripts" }
+py-modules = ["azcaptcha"]
