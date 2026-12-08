@@ -1,25 +1,43 @@
 # Error codes
 
-`errorId` comes back in the JSON body. AZcaptcha answers auth/parameter problems with an
-HTTP 4xx status **and** a JSON body, so the CLI maps the body, not the status.
+## Read `errorCode`, not `errorId`
 
-| errorId | errorCode | Meaning | Charged | CLI exit |
-|---|---|---|---|---|
-| 0 | OK | Success | — | 0 |
-| 1 | ERROR_KEY_DOES_NOT_EXIST | Invalid API key | no | 3 |
-| 2 | ERROR_NO_SLOT_AVAILABLE | No workers available, retry shortly | no | 7 |
-| 10 | ERROR_ZERO_BALANCE | Balance is zero | no | 4 |
-| 12 | ERROR_CAPTCHA_UNSOLVABLE | Solver could not solve it | **no** | 9 |
-| 14 | ERROR_BAD_PARAMETERS | Missing/invalid parameters | no | 6 |
-| 16 | ERROR_IMAGE_TYPE_NOT_SUPPORTED | Unsupported image format | no | 6 |
-| 17 | ERROR_TOO_BIG_CAPTCHA_FILESIZE | Image too large | no | 6 |
-| 20 | ERROR_TASK_NOT_SUPPORTED | Task type not supported | no | 6 |
-| 21 | ERROR_IP_NOT_ALLOWED | IP not whitelisted for the key | no | 3 |
-| 22 | ERROR_PROXY_NOT_AUTHORIZED | Proxy rejected the connection | no | 6 |
-| 31 | ERROR_RECAPTCHA_INVALID_SITEKEY | Invalid reCAPTCHA/hCaptcha sitekey | no | 6 |
-| 33 | ERROR_TOKEN_EXPIRED | Token expired before use | no | 5 |
-| 55 | ERROR_TASK_ABSENT | taskId not found / expired | no | 5 |
-| 99 | ERROR_TIMEOUT | Task exceeded the maximum solve time | no | 7 |
+Verified against the live API (2026-12-08): AZcaptcha returns **`errorId: 1`** for several
+unrelated failures — bad key, zero balance, and others — and puts the real reason into the
+`errorCode` string. So:
+
+- `errorCode` decides what happened and what the CLI exit code is.
+- `errorId` is only a fallback for codes this CLI does not know.
+- Both key failures and billing failures arrive with **HTTP 401 plus a JSON body**, so the
+  CLI parses the body instead of treating 401 as a transport error.
+
+Observed responses:
+
+```json
+{"errorId":1,"errorCode":"ERROR_KEY_DOES_NOT_EXIST"}   # HTTP 401, wrong/absent key
+{"errorId":1,"errorCode":"ERROR_ZERO_BALANCE"}         # HTTP 401, account has no money
+{"errorId":0,"balance":0}                              # getBalance works with the same key
+```
+
+## Codes
+
+| errorCode | Meaning | Charged | CLI exit |
+|---|---|---|---|
+| OK | success | — | 0 |
+| ERROR_KEY_DOES_NOT_EXIST | invalid API key | no | 3 |
+| ERROR_IP_NOT_ALLOWED | IP not whitelisted for the key | no | 3 |
+| ERROR_ZERO_BALANCE | balance is zero | no | 4 |
+| ERROR_TASK_ABSENT | taskId not found / expired | no | 5 |
+| ERROR_TOKEN_EXPIRED | token expired before use | no | 5 |
+| ERROR_BAD_PARAMETERS | missing/invalid parameters | no | 6 |
+| ERROR_IMAGE_TYPE_NOT_SUPPORTED | unsupported image format | no | 6 |
+| ERROR_TOO_BIG_CAPTCHA_FILESIZE | image too large | no | 6 |
+| ERROR_TASK_NOT_SUPPORTED | task type not supported | no | 6 |
+| ERROR_PROXY_NOT_AUTHORIZED | proxy rejected the connection | no | 6 |
+| ERROR_RECAPTCHA_INVALID_SITEKEY | invalid sitekey | no | 6 |
+| ERROR_NO_SLOT_AVAILABLE | no workers available, retry shortly | no | 7 |
+| ERROR_TIMEOUT | task exceeded the maximum solve time | no | 7 |
+| ERROR_CAPTCHA_UNSOLVABLE | solver could not solve it | **no** | 9 |
 
 ## CLI exit codes
 

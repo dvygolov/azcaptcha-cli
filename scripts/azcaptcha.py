@@ -69,7 +69,8 @@ QUEUES: Dict[int, str] = {
 
 ERRORS: Dict[int, Tuple[str, str]] = {
     0: ("OK", "Success."),
-    1: ("ERROR_KEY_DOES_NOT_EXIST", "Invalid API key."),
+    1: ("ERROR_KEY_DOES_NOT_EXIST | ERROR_ZERO_BALANCE | ...",
+        "Generic failure; the errorCode string tells you which (see references/errors.md)."),
     2: ("ERROR_NO_SLOT_AVAILABLE", "No workers available right now; retry in a few seconds."),
     10: ("ERROR_ZERO_BALANCE", "Account balance is zero."),
     12: ("ERROR_CAPTCHA_UNSOLVABLE", "The captcha could not be solved. Not charged."),
@@ -83,6 +84,26 @@ ERRORS: Dict[int, Tuple[str, str]] = {
     33: ("ERROR_TOKEN_EXPIRED", "The token expired before it was used. Not charged."),
     55: ("ERROR_TASK_ABSENT", "taskId not found; the task may have expired."),
     99: ("ERROR_TIMEOUT", "The task exceeded the maximum solve time. Not charged."),
+}
+
+# AZcaptcha reuses errorId 1 for several different failures (bad key, zero balance,
+# missing task, ...), so the errorCode string is authoritative when it is present.
+ERROR_CODE_EXIT: Dict[str, int] = {
+    "OK": 0,
+    "ERROR_KEY_DOES_NOT_EXIST": 3,
+    "ERROR_IP_NOT_ALLOWED": 3,
+    "ERROR_ZERO_BALANCE": 4,
+    "ERROR_TASK_ABSENT": 5,
+    "ERROR_TOKEN_EXPIRED": 5,
+    "ERROR_BAD_PARAMETERS": 6,
+    "ERROR_IMAGE_TYPE_NOT_SUPPORTED": 6,
+    "ERROR_TOO_BIG_CAPTCHA_FILESIZE": 6,
+    "ERROR_TASK_NOT_SUPPORTED": 6,
+    "ERROR_PROXY_NOT_AUTHORIZED": 6,
+    "ERROR_RECAPTCHA_INVALID_SITEKEY": 6,
+    "ERROR_NO_SLOT_AVAILABLE": 7,
+    "ERROR_TIMEOUT": 7,
+    "ERROR_CAPTCHA_UNSOLVABLE": 9,
 }
 
 EXIT_CODES: Dict[int, int] = {
@@ -428,6 +449,8 @@ def fail_api(args: argparse.Namespace, payload: Dict[str, Any]) -> int:
     message = ERRORS.get(error_id, ("", "Unknown API error"))[1]
     eprint(f"API error {error_id}: {code or message}".rstrip())
     emit(args, payload)
+    if code in ERROR_CODE_EXIT:
+        return ERROR_CODE_EXIT[code]
     return EXIT_CODES.get(error_id, 1)
 
 
@@ -853,8 +876,12 @@ def cmd_errors(args: argparse.Namespace) -> int:
     for error_id, (code, message) in sorted(ERRORS.items()):
         if args.search and args.search.lower() not in f"{error_id} {code} {message}".lower():
             continue
-        rows.append({"errorId": error_id, "errorCode": code, "message": message,
-                     "exitCode": EXIT_CODES.get(error_id, 1)})
+        rows.append({
+            "errorId": error_id,
+            "errorCode": code,
+            "message": message,
+            "exitCode": ERROR_CODE_EXIT.get(code, EXIT_CODES.get(error_id, 1)),
+        })
     emit(args, {"count": len(rows), "errors": rows})
     return 0
 

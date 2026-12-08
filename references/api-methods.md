@@ -40,9 +40,17 @@ Poll every 3–5 s; don't hammer it.
 { "clientKey": "KEY", "queueId": 18 }
 ```
 
-`{"errorId":0,"waiting":3,"load":12.5,"bid":"0.00099"}`. Queue ids: 1 image, 2 reCAPTCHA v2
-with proxy, 6 reCAPTCHA v2 proxyless, 12 reCAPTCHA v3 proxyless, 18 hCaptcha proxyless,
-21 Turnstile proxyless, 22 FunCaptcha proxyless.
+Live response (2026-12-08) is per-type, not a single queue:
+
+```json
+{"errorId":0,"imageQueue":0,"base64Queue":0,"recaptchaQueue":0,"hcaptchaQueue":0,
+ "turnstileQueue":0,"filecryptQueue":0,"imageThreads":0,"recaptchaThreads":7,
+ "hcaptchaThreads":0,"turnstileThreads":0,"filecryptThreads":0}
+```
+
+`*Queue` is load, `*Threads` is idle capacity. Legacy queue ids still work: 1 image,
+2 reCAPTCHA v2 with proxy, 6 reCAPTCHA v2 proxyless, 12 reCAPTCHA v3 proxyless,
+18 hCaptcha proxyless, 21 Turnstile proxyless, 22 FunCaptcha proxyless.
 
 ### `GET /api/v1/public/modules`
 

@@ -258,17 +258,23 @@ class CliTestCase(unittest.TestCase):
         self.assertIn("ERROR_TASK_ABSENT", proc.stderr)
 
     def test_zero_balance_exit_code(self):
-        STATE["fail_with"] = (10, "ERROR_ZERO_BALANCE")
+        # AZcaptcha really answers zero balance with errorId 1 + ERROR_ZERO_BALANCE.
+        STATE["fail_with"] = (1, "ERROR_ZERO_BALANCE")
+        proc = self.run_cli("balance")
+        self.assertEqual(proc.returncode, 4)
+
+    def test_legacy_error_id_wins_when_code_unknown(self):
+        STATE["fail_with"] = (10, "ERROR_ZERO_BALANCE_LEGACY")
         proc = self.run_cli("balance")
         self.assertEqual(proc.returncode, 4)
 
     def test_bad_parameters_exit_code(self):
-        STATE["fail_with"] = (14, "ERROR_BAD_PARAMETERS")
+        STATE["fail_with"] = (1, "ERROR_BAD_PARAMETERS")
         proc = self.run_cli("hcaptcha", "--website-url", "https://e.com", "--website-key", "k")
         self.assertEqual(proc.returncode, 6)
 
     def test_unsolvable_exit_code(self):
-        STATE["fail_with"] = (12, "ERROR_CAPTCHA_UNSOLVABLE")
+        STATE["fail_with"] = (1, "ERROR_CAPTCHA_UNSOLVABLE")
         proc = self.run_cli("hcaptcha", "--website-url", "https://e.com", "--website-key", "k", "--wait")
         self.assertEqual(proc.returncode, 9)
 
